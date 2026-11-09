@@ -1,1 +1,10 @@
+/* main.css  */
 @import "tailwindcss";
+
+html, body, #root {
+  background: transparent !important;
+  background-color: transparent !important;
+  margin: 0;
+  height: 100vh;
+  overflow: hidden;
+}

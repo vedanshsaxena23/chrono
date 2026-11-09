@@ -12,9 +12,14 @@
   "app": {
     "windows": [
       {
-        "title": "chrono",
-        "width": 800,
-        "height": 600
+        "title": "Chrono",
+        "width": 1000,
+        "height": 700,
+        "transparent": true,
+        "decorations": true,
+        "windowEffects": {
+            "effects": ["acrylic"]
+        }
       }
     ],
     "security": {

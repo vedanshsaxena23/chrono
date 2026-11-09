@@ -17,14 +17,16 @@ import {
   PanelLeft,
   ChevronRight,
   ChevronDown,
-  Plus,
   Palette,
 } from 'lucide-react';
-import themesData from './themes.json';
+import defaultThemes from './themes.json';
+import { loadUserThemes } from './services/themeLoader';
 import '@fontsource/plus-jakarta-sans/600.css';
 import '@fontsource/plus-jakarta-sans/700.css';
 import '@fontsource/plus-jakarta-sans/800.css';
+import { getDb
 
+ } from './services/db';
 // 1. Theme Type matching themes.json
 export interface ThemeConfig {
   id: string;
@@ -45,8 +47,6 @@ export interface ThemeConfig {
   accent: string;
   accentSoft: string;
 }
-
-const THEMES: ThemeConfig[] = themesData;
 
 // 2. Navigation Item Type
 export interface NavItem {
@@ -155,25 +155,40 @@ const NAV_ITEMS: NavItem[] = [
 ];
 
 export default function App() {
+  useEffect(() => {
+    getDb()
+      .then(() => console.log('Connected to Database!'))
+      .catch((err) => console.error('DB connection failed:', err));
+  }, []);
+
   const [activeId, setActiveId] = useState<string>(NAV_ITEMS[0].id);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [themes, setThemes] = useState<ThemeConfig[]>(defaultThemes);
   const [themeIndex, setThemeIndex] = useState<number>(() => {
-    const savedId = localStorage.getItem("app-theme-id");
-    const foundIndex = THEMES.findIndex((t) => t.id == savedId);
-    return foundIndex !== -1 ? foundIndex: 0;
+    const savedId = localStorage.getItem('app-theme-id');
+    const idx = defaultThemes.findIndex((t) => t.id === savedId);
+    return idx !== -1 ? idx : 0;
   });
 
-  const theme = THEMES[themeIndex] ?? THEMES[0];
+  useEffect(() => {
+    loadUserThemes().then((loadedThemes) => {
+      setThemes(loadedThemes);
+      const savedId = localStorage.getItem('app-theme-id');
+      const idx = loadedThemes.findIndex((t) => t.id === savedId);
+      if (idx !== -1) setThemeIndex(idx);
+    });
+  }, []);
 
-  useEffect( () => {
-    localStorage.setItem("app-theme-id", theme.id);
-  }, [theme.id]);
-
+  const theme = themes[themeIndex] ?? themes[0];
   const activeItem = NAV_ITEMS.find((item) => item.id === activeId) ?? NAV_ITEMS[0];
   const ActiveComponent = activeItem.component;
 
   const cycleTheme = () => {
-    setThemeIndex((prev) => (prev + 1) % THEMES.length);
+    setThemeIndex((prev) => {
+      const nextIndex = (prev + 1) % themes.length;
+      localStorage.setItem('app-theme-id', themes[nextIndex].id);
+      return nextIndex;
+    });
   };
 
   const renderSection = (section: NavItem['section'], label?: string) => {
@@ -239,17 +254,17 @@ export default function App() {
 
   return (
     <div
-      className="flex h-screen w-full overflow-hidden p-2 transition-colors duration-200 sm:p-3"
-      style={{ backgroundColor: theme.outerBg }}
+      className="flex h-screen w-full overflow-hidden p-2 transition-colors duration-200 sm:p-2"
+      style={{ backgroundColor: "transparent"  }}
     >
       <div
-        className="flex h-full w-full overflow-hidden rounded-2xl border shadow-sm transition-colors duration-200"
-        style={{ backgroundColor: theme.shellBg, borderColor: theme.shellBorder }}
+        className="flex h-full w-full overflow-hidden rounded-2xl border shadow-sm transition-colors duration-200 backdrop-blur-2xl"
+        style={{ backgroundColor: theme.shellBg, borderColor: theme.shellBorder}}
       >
         {/* Liquid Glass Sidebar ONLY */}
         <aside
           className={`relative flex h-full flex-col justify-between overflow-hidden border-r backdrop-blur-2xl transition-all duration-200 ${
-            sidebarCollapsed ? 'w-[72px]' : 'w-64'
+            sidebarCollapsed ? 'w-18' : 'w-64'
           }`}
           style={{
             backgroundColor: theme.sidebarGlassBg,
@@ -257,7 +272,7 @@ export default function App() {
           }}
         >
           {/* Subtle internal sheen for liquid glass effect */}
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-white/15 via-transparent to-white/5" />
+          <div className="pointer-events-none absolute inset-0 bg-linear-to-b from-white/15 via-transparent to-white/5" />
 
           {/* Brand Header */}
           <div className="relative z-10 flex items-center justify-between px-4 py-5">
