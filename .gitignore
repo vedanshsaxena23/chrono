@@ -62,3 +62,4 @@ temp/
 # Misc
 .vercel/
 .netlify/
+.pvt/

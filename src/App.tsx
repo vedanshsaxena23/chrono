@@ -18,15 +18,17 @@ import {
   ChevronRight,
   ChevronDown,
   Palette,
+  ClockFading,
 } from 'lucide-react';
 import defaultThemes from './themes.json';
 import { loadUserThemes } from './services/themeLoader';
 import '@fontsource/plus-jakarta-sans/600.css';
 import '@fontsource/plus-jakarta-sans/700.css';
 import '@fontsource/plus-jakarta-sans/800.css';
-import { getDb
+import { getDb } from './services/db';
+import CalendarComponent from './views/calender';
+import TasksView from "./views/tasks";
 
- } from './services/db';
 // 1. Theme Type matching themes.json
 export interface ThemeConfig {
   id: string;
@@ -138,11 +140,12 @@ const GenericPage = ({ title, theme }: { title: string; theme: ThemeConfig }) =>
 
 // 4. Dynamic Navigation List
 const NAV_ITEMS: NavItem[] = [
-  { id: 'tasks', name: 'Tasks', icon: CheckCircle2, component: ({ theme }) => <GenericPage title = "Tasks" theme = {theme} />, section: 'TOP', badge: 16 },
+  { id: 'tasks', name: 'Tasks', icon: CheckCircle2, component: ({ theme }) => <TasksView theme = {theme} />, section: 'TOP', badge: 16 },
+  { id: 'calender', name: 'Calender', icon: Calendar, component: ({theme}) => <CalendarComponent theme = {theme} />, section: 'TOP' },
   { id: 'activities', name: 'Activities', icon: Zap, component: ({ theme }) => <GenericPage title="Activities" theme={theme} />, section: 'TOP' },
 
   { id: 'dashboard', name: 'Dashboard', icon: LayoutGrid, component: ({ theme }) => <GenericPage title="Dashboard" theme={theme} />, section: 'MAIN' },
-  { id: 'schedule', name: 'Schedule', icon: Calendar, component: ({ theme }) => <GenericPage title="Schedule" theme={theme} />, section: 'MAIN' },
+  { id: 'schedule', name: 'Schedule', icon: ClockFading, component: ({ theme }) => <GenericPage title="Schedule" theme={theme} />, section: 'MAIN' },
   { id: 'note', name: 'Note', icon: FileText, component: ({ theme }) => <GenericPage title="Note" theme={theme} />, section: 'MAIN' },
   { id: 'products', name: 'Products', icon: Package, component: ({ theme }) => <GenericPage title="Products" theme={theme} />, section: 'MAIN' },
   { id: 'report', name: 'Report', icon: BarChart3, component: ({ theme }) => <GenericPage title="Report" theme={theme} />, section: 'MAIN' },

@@ -14,9 +14,15 @@ export async function getDb() {
        
         await db.execute(`
             CREATE TABLE IF NOT EXISTS tasks (
-                id INT AUTO_INCREMENT PRIMARY KEY,
+                id VARCHAR(64) PRIMARY KEY NOT NULL,
                 title VARCHAR(255) NOT NULL,
-                status VARCHAR(50) DEFAULT 'Todo list'
+                description TEXT NOT NULL,
+                status VARCHAR(20) NOT NULL DEFAULT 'todo',
+                priority VARCHAR(20) NOT NULL DEFAULT 'medium',
+                due_date VARCHAR(50) NOT NULL DEFAULT 'TBD',
+                tag VARCHAR(50) NOT NULL DEFAULT 'General',
+                assignee VARCHAR(20) NOT NULL DEFAULT 'ME',
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             )
         `);
     }

@@ -25,7 +25,7 @@ export async function loadUserThemes(): Promise<ThemeConfig[]> {
         const parsed = JSON.parse(content);
         return Array.isArray(parsed) && parsed.length > 0 ? parsed : defaultThemes;
     } catch (err) {
-        console.error("Failed to load theems.json from AppData, using defaults:", err);
+        console.error("Failed to load themes.json from AppData, using defaults:", err);
         return defaultThemes;
     }
 }
